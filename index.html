@@ -1,0 +1,218 @@
+# PRO Dating App (Enhanced Version)
+
+```html
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>პაემნის PRO ვერსია</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Itim&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body{
+            margin:0;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background: linear-gradient(135deg,#ffeef2,#ffd6e0);
+            font-family:'Pacifico',cursive;
+            overflow-x:hidden;
+            text-align:center;
+            padding:20px;
+        }
+
+        .container{
+            background:rgba(255,255,255,0.8);
+            padding:30px;
+            border-radius:30px;
+            max-width:520px;
+            width:100%;
+            box-shadow:0 20px 40px rgba(0,0,0,0.12);
+        }
+
+        h1{color:#d63384;}
+
+        .btns{
+            display:flex;
+            gap:20px;
+            justify-content:center;
+            position:relative;
+            height:120px;
+        }
+
+        button{
+            padding:14px 25px;
+            border:none;
+            border-radius:40px;
+            cursor:pointer;
+            font-family:Itim;
+            transition:0.2s;
+        }
+
+        #yes{background:#ff4d6d;color:white;}
+        #no{background:#777;color:white;position:absolute;}
+
+        .hidden{display:none;}
+
+        input{
+            padding:10px;
+            margin:8px;
+            border-radius:10px;
+            border:2px solid #ff8fa3;
+        }
+
+        .cards{
+            display:grid;
+            grid-template-columns:repeat(2,1fr);
+            gap:10px;
+            margin-top:15px;
+        }
+
+        .card{
+            padding:12px;
+            background:#fff;
+            border-radius:15px;
+            cursor:pointer;
+            border:2px solid transparent;
+        }
+
+        .card.selected{border-color:#ff4d6d;background:#fff0f4;}
+
+        .heart{
+            position:fixed;
+            top:-10px;
+            color:red;
+            animation:fall 4s linear;
+        }
+
+        @keyframes fall{to{transform:translateY(110vh);}}
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+<h1 id="q">წამოხვალ ჩემთან პაემანზე? ❤️</h1>
+
+<div class="btns">
+    <button id="yes">დიახ ❤️</button>
+    <button id="no">არა 😅</button>
+</div>
+
+<div id="step1" class="hidden">
+    <h3>აირჩიე თარიღი</h3>
+    <input type="date" id="date">
+    <input type="time" id="time">
+    <br>
+    <button id="next1">შემდეგი</button>
+</div>
+
+<div id="step2" class="hidden">
+    <h3>რა გვინდა ვჭამოთ? 🍽️</h3>
+
+    <div class="cards">
+        <div class="card">🍕 პიცა</div>
+        <div class="card">🍣 სუში</div>
+        <div class="card">🍔 ბურგერი</div>
+        <div class="card">🍰 დესერტი</div>
+    </div>
+
+    <button id="finish">დასრულება</button>
+</div>
+
+<div id="final" class="hidden">
+    <h2>ყველაფერი მზადაა 💖</h2>
+    <p id="text"></p>
+
+    <button id="wa">WhatsApp 📲</button>
+    <button id="map">ლოკაცია 📍</button>
+    <button id="cal">კალენდარში დამატება 📅</button>
+</div>
+
+</div>
+
+<script>
+
+let selected=[];
+
+const no=document.getElementById('no');
+const yes=document.getElementById('yes');
+
+no.onmouseover=()=>{
+ no.style.left=Math.random()*300+'px';
+ no.style.top=Math.random()*300+'px';
+};
+
+yes.onclick=()=>{
+ document.getElementById('q').innerText="ვიცოდი ❤️";
+ document.getElementById('step1').classList.remove('hidden');
+ yes.style.display="none";
+ no.style.display="none";
+};
+
+document.getElementById('next1').onclick=()=>{
+ document.getElementById('step1').classList.add('hidden');
+ document.getElementById('step2').classList.remove('hidden');
+};
+
+// food select
+const cards=document.querySelectorAll('.card');
+cards.forEach(c=>{
+ c.onclick=()=>{
+   c.classList.toggle('selected');
+   let t=c.innerText;
+   selected.includes(t)?selected=selected.filter(x=>x!=t):selected.push(t);
+ }
+});
+
+// finish
+let date,time;
+
+document.getElementById('finish').onclick=()=>{
+ date=document.getElementById('date').value;
+ time=document.getElementById('time').value;
+
+ document.getElementById('step2').classList.add('hidden');
+ document.getElementById('final').classList.remove('hidden');
+
+ document.getElementById('text').innerHTML=
+ `შეხვედრა: ${date} ${time}<br>საჭმელი: ${selected.join(', ')}`;
+};
+
+// WhatsApp
+
+let phone="995591206068";
+
+document.getElementById('wa').onclick=()=>{
+ let msg=`💖 პაემანი:\n${date} ${time}\n🍽️ ${selected.join(', ')}`;
+ window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+};
+
+// MAP
+
+document.getElementById('map').onclick=()=>{
+ window.open("https://maps.google.com");
+};
+
+// CALENDAR (.ics)
+
+document.getElementById('cal').onclick=()=>{
+ let ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:პაემანი\nDTSTART:${date.replaceAll('-','')}T${time.replace(':','')}00\nEND:VEVENT\nEND:VCALENDAR`;
+
+ let blob=new Blob([ics],{type:'text/calendar'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='date.ics';
+ a.click();
+};
+
+</script>
+
+</body>
+</html>
+```
+
